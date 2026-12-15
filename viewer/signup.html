@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign up — DepthWizard</title>
+<style>
+  :root { color-scheme:dark; --bg:#070a10; --panel:#0e131b; --line:#263340;
+    --text:#edf2f7; --muted:#91a0b2; --accent:#46bd9d; --danger:#e17b72; }
+  * { box-sizing:border-box; }
+  body { min-height:100vh; margin:0; display:grid; place-items:center; padding:24px;
+    background:radial-gradient(ellipse at 50% 0,#12242a,var(--bg) 62%);
+    color:var(--text); font:15px/1.5 system-ui,sans-serif; }
+  main { width:min(100%,440px); padding:32px; border:1px solid var(--line);
+    border-radius:12px; background:rgba(14,19,27,.96); }
+  h1 { margin:0; font-size:26px; }
+  p { color:var(--muted); margin:8px 0 20px; }
+  label { display:block; margin:16px 0 6px; color:var(--muted); font-size:13px; }
+  input { width:100%; padding:11px 12px; color:var(--text); background:#121a24;
+    border:1px solid var(--line); border-radius:6px; font:inherit; }
+  button { width:100%; margin-top:22px; padding:11px; border:0; border-radius:6px;
+    background:var(--accent); color:#061a15; font:600 15px system-ui; cursor:pointer; }
+  button:disabled { opacity:.6; cursor:wait; }
+  #message { min-height:22px; margin-top:14px; color:var(--danger); font-size:13px; }
+  #message.success { color:var(--accent); }
+  .brand { color:var(--accent); font-size:12px; letter-spacing:.12em; text-transform:uppercase; }
+  .signin-link { margin-top:12px; color:var(--muted); font-size:13px; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">SIH26175 · Disaster response</div>
+  <h1>Create an account</h1>
+  <p>New accounts start as viewers. An administrator must assign your role and incident access.</p>
+  <form id="signupForm">
+    <label for="username">Username</label>
+    <input id="username" name="username" autocomplete="username" autocapitalize="off"
+      spellcheck="false" minlength="3" maxlength="80"
+      pattern="[A-Za-z0-9][A-Za-z0-9_.-]{2,79}" required>
+    <label for="displayName">Display name</label>
+    <input id="displayName" name="display_name" autocomplete="name" maxlength="120" required>
+    <label for="password">Password (at least 12 characters)</label>
+    <input id="password" name="password" type="password" autocomplete="new-password"
+      minlength="12" maxlength="256" required>
+    <label for="confirmPassword">Confirm password</label>
+    <input id="confirmPassword" name="confirm_password" type="password"
+      autocomplete="new-password" minlength="12" maxlength="256" required>
+    <button id="submit" type="submit">Create account</button>
+  </form>
+  <div id="message" role="status" aria-live="polite"></div>
+  <div class="signin-link">Already registered? <a href="/login">Sign in</a></div>
+</main>
+<script>
+const form = document.getElementById("signupForm");
+const message = document.getElementById("message");
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = document.getElementById("submit");
+  message.classList.remove("success");
+  message.textContent = "";
+  if (form.password.value !== form.confirm_password.value) {
+    message.textContent = "The passwords do not match.";
+    return;
+  }
+  button.disabled = true;
+  try {
+    const response = await fetch("/api/auth/signup", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        username: form.username.value,
+        display_name: form.display_name.value,
+        password: form.password.value
+      })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.detail || "Sign-up failed.");
+    form.reset();
+    message.classList.add("success");
+    message.textContent = "Account created as a viewer. You can now sign in.";
+  } catch (error) {
+    message.textContent = error.message || "Could not reach the server.";
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

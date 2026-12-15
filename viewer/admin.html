@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administration — DepthWizard</title>
+<style>
+  :root { color-scheme:dark; --bg:#070a10; --panel:#0e131b; --line:#263340;
+    --text:#edf2f7; --muted:#91a0b2; --accent:#46bd9d; --danger:#e17b72; }
+  * { box-sizing:border-box; }
+  html,body { width:100%; height:100%; overflow:hidden; }
+  body { margin:0; display:flex; flex-direction:column; background:var(--bg);
+    color:var(--text); font:14px/1.5 system-ui,sans-serif; }
+  header,main { width:calc(100% - 32px); margin-left:auto; margin-right:auto; }
+  header { flex:none; display:flex; justify-content:space-between; align-items:center;
+    gap:12px; padding:12px 0; }
+  h1,h2 { margin:0; } h1 { font-size:23px; } h2 { font-size:17px; margin-bottom:16px; }
+  main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:16px; padding-bottom:12px; overflow:hidden; }
+  main.single-column { grid-template-columns:minmax(0,1fr); }
+  section { min-height:0; display:flex; flex-direction:column; margin:0; padding:16px;
+    overflow:hidden; background:var(--panel); border:1px solid var(--line); border-radius:9px; }
+  section[hidden] { display:none; }
+  form { display:flex; flex-wrap:wrap; gap:10px; align-items:end; }
+  label { display:grid; gap:5px; min-width:150px; flex:1; color:var(--muted); font-size:12px; }
+  input,select { width:100%; padding:9px 10px; color:var(--text); background:#121a24;
+    border:1px solid var(--line); border-radius:5px; font:inherit; }
+  button,a.btn { padding:9px 13px; border:1px solid var(--line); border-radius:5px;
+    background:#15231f; color:var(--text); font:inherit; text-decoration:none; cursor:pointer; }
+  button:hover,a.btn:hover { border-color:var(--accent); }
+  .table-scroll { flex:1; min-height:0; margin-top:12px; overflow-y:auto; overflow-x:hidden; }
+  table { width:100%; table-layout:fixed; border-collapse:collapse; }
+  th,td { padding:9px 5px; text-align:left; border-bottom:1px solid var(--line);
+    vertical-align:middle; overflow-wrap:anywhere; }
+  th:nth-child(1) { width:14%; } th:nth-child(2) { width:14%; }
+  th:nth-child(3) { width:18%; } th:nth-child(4) { width:17%; }
+  th:nth-child(5) { width:15%; } th:nth-child(6) { width:22%; }
+  th { position:sticky; top:0; background:var(--panel); color:var(--muted);
+    font-size:12px; font-weight:500; }
+  td select { width:100%; min-width:0; max-width:100%; padding:7px 4px; }
+  .user-actions { display:flex; flex-direction:column; gap:4px; }
+  .user-actions button { padding:5px 6px; font-size:12px; }
+  .muted { color:var(--muted); } .error { color:var(--danger); min-height:20px; margin-top:10px; }
+  .account-filters { display:flex; flex:0 0 auto; flex-wrap:wrap; align-items:end;
+    gap:12px; margin-top:10px; }
+  .account-search { display:grid; flex:1 1 240px; min-width:0; max-width:420px;
+    gap:5px; color:var(--muted); font-size:12px; }
+  .archive-filter { display:flex; flex:0 0 auto; min-width:0; align-items:center;
+    gap:8px; margin:0 0 9px; }
+  .archive-filter input { width:auto; }
+  .member { display:inline-flex; align-items:center; gap:5px; margin:2px; padding:2px 6px;
+    border:1px solid var(--line); border-radius:4px; font-size:12px; }
+  .member button { padding:1px 5px; color:var(--danger); }
+  .top-actions { display:flex; gap:8px; align-items:center; }
+  #incidents { flex:1; min-height:0; margin-top:10px; overflow-y:auto; overflow-x:hidden; }
+  @media (max-width:760px) {
+    header,main { width:calc(100% - 20px); }
+    header { align-items:flex-start; flex-direction:column; }
+    .top-actions { width:100%; flex-wrap:wrap; }
+    main { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; }
+    section { padding:10px; }
+    form { gap:6px; }
+    label { min-width:120px; }
+    th,td { padding:6px 3px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>DepthWizard administration</h1><div id="identity" class="muted"></div></div>
+  <div class="top-actions"><a class="btn" id="roleManagementLink" href="/admin/roles" hidden>Manage roles</a>
+    <a class="btn" id="uploadWorkspaceLink" href="/" hidden>Upload imagery &amp; run AI processing</a>
+    <button id="changePassword" type="button">Change password</button>
+    <button id="logout" type="button">Sign out</button></div>
+</header>
+<main id="dashboard">
+  <section id="accountSection">
+    <h2>Create account</h2>
+    <p class="muted">Create accounts and assign roles available to your own permissions. Passwords must be at least 12 characters.</p>
+    <form id="userForm">
+      <label>Username<input name="username" minlength="3" maxlength="80" required></label>
+      <label>Display name<input name="display_name" maxlength="120" required></label>
+      <label>Temporary password<input name="password" type="password" minlength="12"
+        maxlength="256" required></label>
+      <label>Role<select id="newRole" name="role" required></select></label>
+      <button type="submit">Create account</button>
+    </form>
+    <div id="userMessage" class="error" role="status"></div>
+    <div class="account-filters">
+      <label class="account-search">Search accounts
+        <input id="accountSearch" type="search" placeholder="Username, name, or role">
+      </label>
+      <label class="archive-filter"><input id="showArchived" type="checkbox"> Show archived accounts</label>
+    </div>
+    <div class="table-scroll"><table><thead><tr><th>Username</th><th>Name</th><th>Created</th><th>Role</th><th>Account</th><th></th></tr></thead>
+      <tbody id="users"></tbody></table></div>
+  </section>
+  <section id="incidentSection">
+    <h2>Create incident</h2>
+    <form id="incidentForm">
+      <label>Incident name<input name="name" maxlength="120" required></label>
+      <label>Description<input name="description" maxlength="2000"></label>
+      <button type="submit">Create incident</button>
+    </form>
+    <div id="incidentMessage" class="error" role="status"></div>
+    <h2 style="margin-top:24px">Incident access</h2>
+    <p class="muted">Assign operators and viewers to incidents they are allowed to access.</p>
+    <form id="memberForm">
+      <label>Incident<select name="incident_id" id="incidentSelect" required></select></label>
+      <label>Account<select name="user_id" id="userSelect" required></select></label>
+      <button type="submit">Grant access</button>
+    </form>
+    <div id="memberMessage" class="error" role="status"></div>
+    <div id="incidents"></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let users = [];
+let incidentUsers = [];
+let incidents = [];
+let assignableRoles = [];
+let actorRole = "";
+let actorId = "";
+const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+async function api(url, options = {}) {
+  const response = await fetch(url, {
+    ...options,
+    headers: {...(options.body ? {"Content-Type":"application/json"} : {}), ...(options.headers || {})}
+  });
+  if (response.status === 401) { location.href = "/login"; throw new Error("Please sign in again."); }
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.detail || "Request failed.");
+  return body;
+}
+function roleOptionsHtml() {
+  return assignableRoles.map(role =>
+    `<option value="${escapeHtml(role.id)}">${escapeHtml(role.name)}</option>`
+  ).join("");
+}
+async function loadAccounts() {
+  const [userRows, roleRows] = await Promise.all([
+    api(`/api/admin/users${$("showArchived").checked ? "?include_archived=true" : ""}`),
+    api("/api/admin/roles")
+  ]);
+  users = userRows;
+  assignableRoles = roleRows;
+  $("newRole").innerHTML = roleOptionsHtml();
+  $("users").innerHTML = users.map(user => {
+    const created = user.created_at ? new Date(user.created_at).toLocaleString() : "—";
+    if (user.archived) {
+      return `<tr data-user="${escapeHtml(user.id)}">
+      <td>${escapeHtml(user.username)}</td><td>${escapeHtml(user.display_name)}</td>
+      <td>${escapeHtml(created)}</td><td>${escapeHtml(user.role_name)}</td><td>Archived</td>
+      <td><div class="user-actions"><button class="restore-user" type="button">Restore</button></div></td></tr>`;
+    }
+    const canAssignCurrentRole = assignableRoles.some(role => role.id === user.role);
+    const currentRole = canAssignCurrentRole ? "" :
+      `<option value="${escapeHtml(user.role)}">${escapeHtml(user.role_name)} (restricted)</option>`;
+    return `<tr data-user="${escapeHtml(user.id)}">
+    <td>${escapeHtml(user.username)}</td><td>${escapeHtml(user.display_name)}</td>
+    <td>${escapeHtml(created)}</td>
+    <td><select class="role">${currentRole}${roleOptionsHtml()}</select></td>
+    <td><select class="disabled"><option value="false">Active</option><option value="true">Disabled</option></select></td>
+    <td><div class="user-actions"><button class="save-user" type="button">Save</button>
+      <button class="archive-user" type="button" ${user.id === actorId ? "disabled" : ""}>Archive</button></div></td></tr>`;
+  }).join("");
+  for (const row of $("users").querySelectorAll("tr")) {
+    const user = users.find(item => item.id === row.dataset.user);
+    const restoreButton = row.querySelector(".restore-user");
+    if (restoreButton) {
+      restoreButton.onclick = async () => {
+        try {
+          await api(`/api/admin/users/${encodeURIComponent(user.id)}`, {
+            method:"PATCH", body:JSON.stringify({archived:false})
+          });
+          $("userMessage").textContent = "Account restored; it remains disabled until reactivated.";
+          await loadAccounts();
+        } catch (error) { $("userMessage").textContent = error.message; }
+      };
+      continue;
+    }
+    row.querySelector(".role").value = user.role;
+    row.querySelector(".disabled").value = String(user.disabled);
+    row.querySelector(".save-user").onclick = async () => {
+      try {
+        const changes = {
+          disabled:row.querySelector(".disabled").value === "true"
+        };
+        const selectedRole = row.querySelector(".role").value;
+        if (selectedRole && selectedRole !== user.role) changes.role = selectedRole;
+        await api(`/api/admin/users/${encodeURIComponent(user.id)}`, {
+          method:"PATCH", body:JSON.stringify(changes)
+        });
+        $("userMessage").textContent = "Account updated.";
+        await loadAccounts();
+      } catch (error) { $("userMessage").textContent = error.message; }
+    };
+    row.querySelector(".archive-user").onclick = async () => {
+      if (!confirm(`Archive ${user.username}? They will lose sign-in access; their account history and incident files will be retained.`)) return;
+      try {
+        await api(`/api/admin/users/${encodeURIComponent(user.id)}`, {method:"DELETE"});
+        $("userMessage").textContent = "Account archived. Its username, timestamp, incident history, and files were retained.";
+        await loadAccounts();
+        if (!$("incidentSection").hidden) await loadIncidents();
+      } catch (error) { $("userMessage").textContent = error.message; }
+    };
+  }
+  filterAccounts();
+  $("newRole").value = actorRole === "administrator"
+    ? "operator" : (assignableRoles[0]?.id || "");
+}
+function filterAccounts() {
+  const query = $("accountSearch").value.trim().toLowerCase();
+  for (const row of $("users").querySelectorAll("tr")) {
+    row.hidden = !row.textContent.toLowerCase().includes(query);
+  }
+}
+function renderIncidents() {
+  $("incidentSelect").innerHTML = incidents.map(item =>
+    `<option value="${escapeHtml(item.id)}">${escapeHtml(item.name)}</option>`).join("");
+  $("userSelect").innerHTML = incidentUsers.filter(item => !item.disabled && !item.archived).map(item =>
+    `<option value="${escapeHtml(item.id)}">${escapeHtml(item.display_name)} (${escapeHtml(item.role_name)})</option>`).join("");
+  $("incidents").innerHTML = incidents.map(incident => {
+    const members = incident.members.map(id => {
+      const member = incidentUsers.find(item => item.id === id);
+      if (!member) return "";
+      return `<span class="member">${escapeHtml(member.display_name)}
+        <button type="button" title="Remove access" data-incident="${escapeHtml(incident.id)}"
+          data-user="${escapeHtml(id)}">×</button></span>`;
+    }).join("");
+    return `<div style="padding:14px 0;border-bottom:1px solid var(--line)">
+      <strong>${escapeHtml(incident.name)}</strong>
+      <div class="muted">${escapeHtml(incident.description)}</div>
+      <div>${members || '<span class="muted">No assigned users</span>'}</div></div>`;
+  }).join("") || '<p class="muted">No incidents created yet.</p>';
+  for (const button of $("incidents").querySelectorAll("[data-user]")) {
+    button.onclick = async () => {
+      try {
+        await api(`/api/admin/incidents/${encodeURIComponent(button.dataset.incident)}/members/${encodeURIComponent(button.dataset.user)}`, {method:"DELETE"});
+        await loadIncidents();
+      } catch (error) { $("memberMessage").textContent = error.message; }
+    };
+  }
+}
+async function loadIncidents() {
+  const [incidentRows, userRows] = await Promise.all([
+    api("/api/admin/incidents"), api("/api/admin/users?include_archived=true")
+  ]);
+  incidents = incidentRows;
+  incidentUsers = userRows;
+  renderIncidents();
+}
+async function load() {
+  try {
+    const me = await api("/api/me");
+    const permissions = new Set(me.permissions || []);
+    const canManageAccounts = permissions.has("manage_accounts");
+    const canManageIncidents = permissions.has("manage_incidents");
+    actorRole = me.role;
+    actorId = me.id;
+    $("identity").textContent = `${me.display_name} · ${me.role_name}`;
+    $("roleManagementLink").hidden = me.role !== "administrator";
+    $("uploadWorkspaceLink").hidden = !permissions.has("upload_process");
+    $("accountSection").hidden = !canManageAccounts;
+    $("incidentSection").hidden = !canManageIncidents;
+    $("dashboard").classList.toggle(
+      "single-column", canManageAccounts !== canManageIncidents
+    );
+    if (canManageAccounts) {
+      try { await loadAccounts(); }
+      catch (error) { $("userMessage").textContent = error.message; }
+    }
+    if (canManageIncidents) {
+      try { await loadIncidents(); }
+      catch (error) { $("incidentMessage").textContent = error.message; }
+    }
+  } catch (error) {
+    $("userMessage").textContent = error.message;
+  }
+}
+$("showArchived").onchange = () => loadAccounts().catch(error => {
+  $("userMessage").textContent = error.message;
+});
+$("accountSearch").oninput = filterAccounts;
+$("userForm").onsubmit = async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const values = Object.fromEntries(new FormData(form));
+  try {
+    await api("/api/admin/users", {method:"POST", body:JSON.stringify(values)});
+    form.reset(); $("userMessage").textContent = "Account created.";
+    await loadAccounts();
+  } catch (error) { $("userMessage").textContent = error.message; }
+};
+$("incidentForm").onsubmit = async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const values = Object.fromEntries(new FormData(form));
+  try {
+    await api("/api/admin/incidents", {method:"POST", body:JSON.stringify(values)});
+    form.reset(); $("incidentMessage").textContent = "Incident created.";
+    await load();
+  } catch (error) { $("incidentMessage").textContent = error.message; }
+};
+$("memberForm").onsubmit = async event => {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  try {
+    await api(`/api/admin/incidents/${encodeURIComponent(form.get("incident_id"))}/members`, {
+      method:"POST", body:JSON.stringify({user_id:form.get("user_id")})
+    });
+    $("memberMessage").textContent = "Incident access updated.";
+    await loadIncidents();
+  } catch (error) { $("memberMessage").textContent = error.message; }
+};
+$("logout").onclick = async () => { await api("/api/auth/logout", {method:"POST"}); location.href="/login"; };
+$("changePassword").onclick = async () => {
+  const current_password = prompt("Current password:");
+  if (current_password === null) return;
+  const new_password = prompt("New password (at least 12 characters):");
+  if (new_password === null) return;
+  try {
+    await api("/api/auth/change-password", {
+      method:"POST", body:JSON.stringify({current_password, new_password})
+    });
+    alert("Password updated.");
+  } catch (error) { alert(error.message); }
+};
+load();
+</script>
+</body>
+</html>

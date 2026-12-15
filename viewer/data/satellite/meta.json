@@ -1,0 +1,15 @@
+{
+ "scene": "satellite",
+ "grid": 512,
+ "relative": true,
+ "units": "relative",
+ "gsd_m": null,
+ "span_m": 915.0,
+ "crs": null,
+ "sun_elevation_deg": null,
+ "sun_azimuth_deg": null,
+ "acquisition_date": null,
+ "max_height_m": 99.91,
+ "stats": {},
+ "buildings": []
+}

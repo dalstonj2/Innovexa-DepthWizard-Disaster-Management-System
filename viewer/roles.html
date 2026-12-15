@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roles — DepthWizard</title>
+<style>
+  :root { color-scheme:dark; --bg:#070a10; --panel:#0e131b; --line:#263340;
+    --text:#edf2f7; --muted:#91a0b2; --accent:#46bd9d; --danger:#e17b72; }
+  * { box-sizing:border-box; }
+  html,body { width:100%; height:100%; overflow:hidden; }
+  body { margin:0; display:flex; flex-direction:column; background:var(--bg);
+    color:var(--text); font:14px/1.5 system-ui,sans-serif; }
+  header,main { width:min(100% - 32px,1100px); margin:0 auto; }
+  header { flex:none; display:flex; justify-content:space-between; align-items:center;
+    gap:12px; padding:12px 0; }
+  h1,h2 { margin:0; } h1 { font-size:22px; } h2 { font-size:17px; margin-bottom:12px; }
+  main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);
+    gap:16px; padding-bottom:12px; overflow:hidden; }
+  section { min-height:0; display:flex; flex-direction:column; padding:16px;
+    overflow:hidden; background:var(--panel); border:1px solid var(--line); border-radius:9px; }
+  p { color:var(--muted); margin:7px 0 14px; }
+  form { display:flex; flex-direction:column; gap:10px; }
+  input { width:100%; padding:9px 10px; color:var(--text); background:#121a24;
+    border:1px solid var(--line); border-radius:5px; font:inherit; }
+  label { display:grid; gap:5px; color:var(--muted); font-size:12px; }
+  button,a.btn { padding:8px 12px; border:1px solid var(--line); border-radius:5px;
+    background:#15231f; color:var(--text); font:inherit; text-decoration:none; cursor:pointer; }
+  button:hover,a.btn:hover { border-color:var(--accent); }
+  button:disabled { opacity:.55; cursor:wait; }
+  .top-actions { display:flex; gap:8px; align-items:center; }
+  .permissions { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:7px; margin:4px 0; }
+  .permission { display:flex; align-items:flex-start; gap:8px; padding:8px;
+    border:1px solid var(--line); border-radius:5px; color:var(--text); }
+  .permission input { width:auto; margin:3px 0 0; }
+  .permission span { display:grid; gap:2px; }
+  .permission small { color:var(--muted); }
+  .form-actions { display:flex; gap:8px; }
+  .message { min-height:21px; margin-top:8px; color:var(--danger); }
+  .table-scroll { flex:1; min-height:0; overflow:auto; margin-top:8px; }
+  table { width:100%; border-collapse:collapse; }
+  th,td { padding:9px 7px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+  th { position:sticky; top:0; background:var(--panel); color:var(--muted); font-size:12px; }
+  .permission-list { display:flex; flex-wrap:wrap; gap:4px; }
+  .tag { padding:2px 6px; border:1px solid var(--line); border-radius:4px;
+    color:var(--muted); font-size:11px; }
+  .row-actions { display:flex; gap:5px; }
+  .danger { color:var(--danger); }
+  @media(max-width:760px) {
+    header,main { width:calc(100% - 20px); }
+    main { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; }
+    section { padding:10px; }
+    .permissions { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Custom roles &amp; permissions</h1><div id="identity" style="color:var(--muted)"></div></div>
+  <div class="top-actions">
+    <a class="btn" href="/admin/users">Accounts &amp; incidents</a>
+    <a class="btn" href="/">Upload workspace</a>
+    <button id="logout" type="button">Sign out</button>
+  </div>
+</header>
+<main>
+  <section>
+    <h2 id="formTitle">Create custom role</h2>
+    <p>Administrator is protected. Custom account managers can assign existing roles, but cannot edit role permissions.</p>
+    <form id="roleForm">
+      <label>Role name<input id="roleName" name="name" maxlength="60" required></label>
+      <div class="permissions">
+        <label class="permission"><input type="checkbox" name="permissions" value="upload_process">
+          <span>Upload &amp; process<small>Upload imagery and run AI; requires result access.</small></span></label>
+        <label class="permission"><input type="checkbox" name="permissions" value="supporting_documents">
+          <span>Supporting documents<small>Upload and access Excel/Word files.</small></span></label>
+        <label class="permission"><input type="checkbox" name="permissions" value="view_results">
+          <span>View results<small>Browse scenes, archive, and results.</small></span></label>
+        <label class="permission"><input type="checkbox" name="permissions" value="download_exports">
+          <span>Download exports<small>Download reports and exports; requires result access.</small></span></label>
+        <label class="permission"><input type="checkbox" name="permissions" value="manage_incidents">
+          <span>Manage incidents<small>Create incidents and assign incident members.</small></span></label>
+        <label class="permission"><input type="checkbox" name="permissions" value="manage_accounts">
+          <span>Manage accounts<small>Create accounts and assign roles within your own permissions.</small></span></label>
+      </div>
+      <div class="form-actions">
+        <button id="saveRole" type="submit">Create role</button>
+        <button id="cancelEdit" type="button" hidden>Cancel edit</button>
+      </div>
+    </form>
+    <div id="roleMessage" class="message" role="status" aria-live="polite"></div>
+  </section>
+  <section>
+    <h2>Custom roles</h2>
+    <p>Built-in Administrator, Operator, and Viewer roles remain available. Incident assignments still scope access to disaster data.</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Role</th><th>Permissions</th><th>Accounts</th><th></th></tr></thead>
+        <tbody id="roles"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const form = $("roleForm");
+const permissionNames = {
+  upload_process:"Upload & process",
+  supporting_documents:"Supporting documents",
+  view_results:"View results",
+  download_exports:"Download exports",
+  manage_incidents:"Manage incidents",
+  manage_accounts:"Manage accounts"
+};
+let roles = [];
+const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+async function api(url, options = {}) {
+  const response = await fetch(url, {
+    ...options,
+    headers:{...(options.body ? {"Content-Type":"application/json"} : {}), ...(options.headers || {})}
+  });
+  if (response.status === 401) { location.href="/login"; throw new Error("Please sign in again."); }
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.detail || "Request failed.");
+  return body;
+}
+function resetForm() {
+  form.reset();
+  delete form.dataset.roleId;
+  $("formTitle").textContent = "Create custom role";
+  $("saveRole").textContent = "Create role";
+  $("cancelEdit").hidden = true;
+  syncPermissions();
+}
+function syncPermissions() {
+  const requiresView = form.querySelector('[value="upload_process"]').checked
+    || form.querySelector('[value="download_exports"]').checked;
+  const view = form.querySelector('[value="view_results"]');
+  if (requiresView) view.checked = true;
+  view.disabled = requiresView;
+}
+function renderRoles() {
+  $("roles").innerHTML = roles.map(role => `<tr data-role="${escapeHtml(role.id)}">
+    <td>${escapeHtml(role.name)}</td>
+    <td><div class="permission-list">${role.permissions.map(permission =>
+      `<span class="tag">${escapeHtml(permissionNames[permission] || permission)}</span>`
+    ).join("")}</div></td>
+    <td>${role.users}</td>
+    <td><div class="row-actions">
+      <button type="button" data-edit="${escapeHtml(role.id)}">Edit</button>
+      <button type="button" class="danger" data-delete="${escapeHtml(role.id)}">Delete</button>
+    </div></td></tr>`).join("") || '<tr><td colspan="4">No custom roles created.</td></tr>';
+  for (const button of $("roles").querySelectorAll("[data-edit]")) {
+    button.onclick = () => {
+      const role = roles.find(item => item.id === button.dataset.edit);
+      form.elements.name.value = role.name;
+      form.dataset.roleId = role.id;
+      for (const input of form.querySelectorAll('[name="permissions"]')) {
+        input.checked = role.permissions.includes(input.value);
+      }
+      $("formTitle").textContent = `Edit ${role.name}`;
+      $("saveRole").textContent = "Save changes";
+      $("cancelEdit").hidden = false;
+      syncPermissions();
+    };
+  }
+  for (const button of $("roles").querySelectorAll("[data-delete]")) {
+    button.onclick = async () => {
+      const role = roles.find(item => item.id === button.dataset.delete);
+      if (!confirm(`Delete the "${role.name}" role? Accounts assigned to it must be moved first.`)) return;
+      try {
+        await api(`/api/admin/roles/${encodeURIComponent(role.id)}`, {method:"DELETE"});
+        $("roleMessage").textContent = "Role deleted.";
+        if (form.dataset.roleId === role.id) resetForm();
+        await loadRoles();
+      } catch (error) { $("roleMessage").textContent = error.message; }
+    };
+  }
+}
+async function loadRoles() {
+  roles = await api("/api/admin/role-definitions");
+  renderRoles();
+}
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  const permissions = [...form.querySelectorAll('[name="permissions"]:checked')]
+    .map(input => input.value);
+  const payload = {name:form.elements.name.value, permissions};
+  const roleId = form.dataset.roleId;
+  try {
+    await api(roleId ? `/api/admin/roles/${encodeURIComponent(roleId)}` : "/api/admin/roles", {
+      method:roleId ? "PATCH" : "POST", body:JSON.stringify(payload)
+    });
+    $("roleMessage").textContent = roleId ? "Role updated." : "Role created.";
+    resetForm();
+    await loadRoles();
+  } catch (error) { $("roleMessage").textContent = error.message; }
+});
+for (const input of form.querySelectorAll('[name="permissions"]')) {
+  input.addEventListener("change", syncPermissions);
+}
+$("cancelEdit").onclick = resetForm;
+$("logout").onclick = async () => {
+  await api("/api/auth/logout", {method:"POST"});
+  location.href="/login";
+};
+(async () => {
+  try {
+    const me = await api("/api/me");
+    if (me.role !== "administrator") { location.href="/"; return; }
+    $("identity").textContent = `${me.display_name} · ${me.role_name}`;
+    await loadRoles();
+  } catch (error) { $("roleMessage").textContent = error.message; }
+})();
+</script>
+</body>
+</html>

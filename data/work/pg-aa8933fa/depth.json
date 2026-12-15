@@ -1,0 +1,9 @@
+{
+  "scene": "pg-aa8933fa",
+  "orientation": 1,
+  "raw_min": 2.617790460586548,
+  "raw_max": 5.878832817077637,
+  "p1": 2.832675039768219,
+  "p99": 5.373023629188538,
+  "correlation_vs_truth": null
+}

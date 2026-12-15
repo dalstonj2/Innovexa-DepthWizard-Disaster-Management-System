@@ -1,0 +1,9 @@
+{
+  "scene": "satellite",
+  "orientation": 1,
+  "raw_min": 0.23765702545642853,
+  "raw_max": 5.252109527587891,
+  "p1": 0.8750358617305756,
+  "p99": 5.041311664581299,
+  "correlation_vs_truth": null
+}

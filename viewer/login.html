@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in — DepthWizard</title>
+<script>
+try {
+  const savedTheme = localStorage.getItem("depthwizard-theme");
+  if (savedTheme === "light" || savedTheme === "dark") {
+    document.documentElement.dataset.theme = savedTheme;
+  }
+} catch (error) {
+  console.warn("Could not load the saved theme preference.", error);
+}
+</script>
+<style>
+  :root {
+    color-scheme:dark;
+    --bg:#10070d;
+    --panel:rgba(25,12,19,.9);
+    --line:rgba(210,133,158,.22);
+    --text:#fff1f4;
+    --muted:#c0a3ad;
+    --accent:#e58aa8;
+    --danger:#ff9ca7;
+    --field:rgba(39,17,27,.84);
+    --button-text:#260c17;
+    --land:#d9769b;
+    --grid:rgba(222,125,157,.3);
+    --globe:#4b2033;
+    --shadow:rgba(0,0,0,.48);
+  }
+  :root[data-theme="light"] {
+    color-scheme:light;
+    --bg:#e9f2f2;
+    --panel:rgba(250,254,253,.86);
+    --line:rgba(36,83,91,.2);
+    --text:#172f39;
+    --muted:#526c76;
+    --accent:#087f72;
+    --danger:#b43e39;
+    --field:rgba(255,255,255,.82);
+    --button-text:#fff;
+    --land:#278f7a;
+    --grid:rgba(25,112,107,.27);
+    --globe:#bddedb;
+    --shadow:rgba(38,77,83,.17);
+  }
+  * { box-sizing:border-box; }
+  body { min-height:100vh; min-height:100svh; margin:0; display:grid;
+    place-items:center; padding:32px 20px; overflow-x:hidden;
+    background:var(--bg); color:var(--text); font:15px/1.5 system-ui,sans-serif;
+    transition:background .3s ease,color .3s ease; }
+  .wallpaper { position:fixed; inset:0; overflow:hidden; pointer-events:none;
+    z-index:0; background:
+      radial-gradient(ellipse at 15% 18%,rgba(130,38,77,.3),transparent 42%),
+      radial-gradient(ellipse at 85% 78%,rgba(108,24,55,.28),transparent 45%),
+      linear-gradient(140deg,#10070d,#1b0a13 55%,#0f070c); }
+  :root[data-theme="light"] .wallpaper { background:
+      radial-gradient(ellipse at 15% 18%,rgba(87,180,158,.28),transparent 42%),
+      radial-gradient(ellipse at 85% 78%,rgba(93,158,195,.25),transparent 45%),
+      linear-gradient(140deg,#edf6f3,#dcebea 55%,#e9f1f5); }
+  .globe { position:absolute; width:min(72vw,760px); aspect-ratio:1;
+    right:max(-5vw,calc((100vw - 1500px)/2)); top:50%;
+    transform:translateY(-50%); opacity:.72; filter:drop-shadow(0 25px 80px rgba(39,194,175,.12));
+    animation:globe-float 11s ease-in-out infinite; }
+  .globe svg { width:100%; height:100%; overflow:visible; }
+  .globe-sphere { fill:url(#earth); stroke:var(--grid); stroke-width:1.5; }
+  .globe-outline { fill:none; stroke:var(--grid); stroke-width:1.5; }
+  .globe-grid { fill:none; stroke:var(--grid); stroke-width:1.2; }
+  .globe-land { fill:var(--land); opacity:.44; }
+  .orbit { position:absolute; inset:4%; border:1px solid var(--grid);
+    border-radius:50%; transform:rotate(-24deg) scaleY(.35); }
+  .orbit::after { content:""; position:absolute; width:8px; height:8px; right:14%;
+    top:10%; border-radius:50%; background:var(--accent); box-shadow:0 0 18px var(--accent); }
+  .signal { position:absolute; width:7px; height:7px; border-radius:50%;
+    background:var(--accent); box-shadow:0 0 16px var(--accent); }
+  .signal::after { content:""; position:absolute; inset:-8px; border:1px solid var(--accent);
+    border-radius:50%; animation:pulse 3s ease-out infinite; }
+  .signal-one { left:25%; top:34%; }
+  .signal-two { right:21%; bottom:28%; animation-delay:1.3s; }
+  .wallpaper::after { content:""; position:absolute; inset:0;
+    background:linear-gradient(90deg,transparent 49.9%,rgba(113,200,192,.035) 50%,transparent 50.1%),
+      linear-gradient(transparent 49.9%,rgba(113,200,192,.035) 50%,transparent 50.1%);
+    background-size:84px 84px; mask-image:linear-gradient(90deg,transparent,black 65%); }
+  main { position:relative; z-index:1; width:min(100%,420px); padding:32px;
+    border:1px solid var(--line); border-radius:16px; background:var(--panel);
+    box-shadow:0 24px 80px var(--shadow),inset 0 1px rgba(255,255,255,.07);
+    backdrop-filter:blur(20px); }
+  h1 { margin:0; font-size:26px; }
+  p { color:var(--muted); margin:8px 0 24px; }
+  label { display:block; margin:16px 0 6px; color:var(--muted); font-size:13px; }
+  input { width:100%; padding:11px 12px; color:var(--text); background:var(--field);
+    border:1px solid var(--line); border-radius:6px; font:inherit; }
+  select { width:100%; padding:11px 12px; color:var(--text); background:var(--field);
+    border:1px solid var(--line); border-radius:6px; font:inherit; }
+  button { width:100%; margin-top:22px; padding:11px; border:0; border-radius:6px;
+    background:var(--accent); color:var(--button-text); font:600 15px system-ui; cursor:pointer;
+    transition:filter .2s ease,transform .2s ease; }
+  button:hover { filter:brightness(1.08); transform:translateY(-1px); }
+  button:disabled { opacity:.6; cursor:wait; }
+  #message { min-height:22px; margin-top:14px; color:var(--danger); font-size:13px; }
+  .signup-link { margin-top:12px; color:var(--muted); font-size:13px; }
+  a { color:var(--accent); }
+  .brand { color:var(--accent); font-size:12px; letter-spacing:.12em; text-transform:uppercase; }
+  .theme-toggle { position:fixed; z-index:2; top:20px; right:22px; width:auto;
+    display:flex; align-items:center; gap:9px; margin:0; padding:9px 13px;
+    border:1px solid var(--line); border-radius:999px; background:var(--panel);
+    color:var(--text); box-shadow:0 8px 26px var(--shadow); backdrop-filter:blur(12px);
+    font:600 13px system-ui,sans-serif; }
+  .theme-toggle svg { width:17px; height:17px; fill:none; stroke:currentColor;
+    stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  @keyframes globe-float { 0%,100% { margin-top:0; } 50% { margin-top:-13px; } }
+  @keyframes pulse { 0% { transform:scale(.4); opacity:.8; } 100% { transform:scale(2.1); opacity:0; } }
+  @media (max-width:620px) {
+    body { padding:72px 18px 24px; }
+    .globe { width:115vw; right:-42vw; opacity:.5; }
+    main { padding:26px 22px; }
+    .theme-toggle { top:14px; right:14px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important;
+      animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wallpaper" aria-hidden="true">
+  <div class="globe">
+    <div class="orbit"></div>
+    <svg viewBox="0 0 500 500" role="presentation">
+      <defs>
+        <radialGradient id="earth" cx="34%" cy="28%" r="75%">
+          <stop offset="0" stop-color="var(--globe)" stop-opacity=".6"/>
+          <stop offset="1" stop-color="var(--bg)" stop-opacity=".9"/>
+        </radialGradient>
+        <clipPath id="earth-clip"><circle cx="250" cy="250" r="205"/></clipPath>
+      </defs>
+      <circle class="globe-sphere" cx="250" cy="250" r="205" fill="url(#earth)"/>
+      <g clip-path="url(#earth-clip)">
+        <path class="globe-grid" d="M45 250h410M63 170h374M63 330h374"/>
+        <ellipse class="globe-grid" cx="250" cy="250" rx="205" ry="78"/>
+        <ellipse class="globe-grid" cx="250" cy="250" rx="124" ry="205"/>
+        <ellipse class="globe-grid" cx="250" cy="250" rx="54" ry="205"/>
+        <path class="globe-land" d="M92 137l26-25 43-12 24 16 30 4 14 20-13 18-28 4-10 18-24 9-9 24-19 6-7 29-20-4-9-23-18-10-6-28-18-14 3-22 20-10 5-20z"/>
+        <path class="globe-land" d="M191 251l29 7 22 17-5 25-16 20-4 35-20 37-18 35-17-10 4-33-16-26 8-27-10-22 9-31 16-18z"/>
+        <path class="globe-land" d="M246 126l21-18 39 5 17 14 34 3 19 24-12 18-29 1-13 17-27-6-9 20-22-9-16-22-24-5-7-21z"/>
+        <path class="globe-land" d="M274 219l22-12 25 10 8 25-14 18-22-3-16-14z"/>
+        <path class="globe-land" d="M352 318l30-8 29 15 11 25-17 19-33-1-20-18-13-18z"/>
+      </g>
+      <circle class="globe-outline" cx="250" cy="250" r="205"/>
+    </svg>
+    <span class="signal signal-one"></span><span class="signal signal-two"></span>
+  </div>
+</div>
+<button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to light theme">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/>
+    <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+  <span>Light theme</span>
+</button>
+<main>
+  <div class="brand">SIH26175 · Disaster response</div>
+  <h1>DepthWizard</h1>
+  <p>Sign in with the role assigned to your account. Selecting a role here does not grant that role.</p>
+  <form id="loginForm">
+    <label for="username">Username</label>
+    <input id="username" name="username" autocomplete="username" required maxlength="80">
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password"
+      required maxlength="256">
+    <label for="role">Disaster response role</label>
+    <select id="role" name="role" required>
+      <option value="" selected disabled>Select your assigned role</option>
+    </select>
+    <button id="submit" type="submit">Sign in</button>
+  </form>
+  <div id="message" role="status" aria-live="polite"></div>
+  <div class="signup-link">Need an account? <a href="/signup">Create one</a></div>
+</main>
+<script>
+const form = document.getElementById("loginForm");
+const message = document.getElementById("message");
+const roleSelect = document.getElementById("role");
+const themeToggle = document.getElementById("themeToggle");
+const themeLabel = themeToggle.querySelector("span");
+function setTheme(theme, save = false) {
+  document.documentElement.dataset.theme = theme;
+  const nextTheme = theme === "dark" ? "light" : "dark";
+  themeToggle.setAttribute("aria-label", `Switch to ${nextTheme} theme`);
+  themeLabel.textContent = `${nextTheme[0].toUpperCase()}${nextTheme.slice(1)} theme`;
+  themeToggle.querySelector("svg").innerHTML = theme === "dark"
+    ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>'
+    : '<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13z"/>';
+  if (save) {
+    try {
+      localStorage.setItem("depthwizard-theme", theme);
+    } catch (error) {
+      console.warn("Could not save the theme preference.", error);
+    }
+  }
+}
+themeToggle.addEventListener("click", () => {
+  setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light", true);
+});
+setTheme(document.documentElement.dataset.theme || "dark");
+async function loadRoles() {
+  try {
+    const response = await fetch("/api/auth/roles");
+    const roles = await response.json();
+    if (!response.ok) throw new Error(roles.detail || "Could not load roles.");
+    roleSelect.innerHTML = '<option value="" selected disabled>Select your assigned role</option>';
+    for (const role of roles) {
+      const option = document.createElement("option");
+      option.value = role.id;
+      option.textContent = role.name;
+      roleSelect.appendChild(option);
+    }
+  } catch (error) {
+    message.textContent = error.message || "Could not load roles.";
+  }
+}
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = document.getElementById("submit");
+  button.disabled = true;
+  message.textContent = "";
+  try {
+    const response = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        username: form.username.value,
+        password: form.password.value,
+        role: form.role.value
+      })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.detail || "Sign-in failed.");
+    const permissions = new Set(result.user.permissions || []);
+    location.href = result.user.role === "administrator"
+      || permissions.has("manage_accounts")
+      || permissions.has("manage_incidents")
+      ? "/admin/users" : "/";
+  } catch (error) {
+    message.textContent = error.message || "Could not reach the server.";
+  } finally {
+    button.disabled = false;
+  }
+});
+loadRoles();
+</script>
+</body>
+</html>

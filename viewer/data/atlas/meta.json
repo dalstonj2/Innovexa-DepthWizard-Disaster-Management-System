@@ -1,0 +1,289 @@
+{
+ "scene": "atlas",
+ "grid": 512,
+ "relative": false,
+ "units": "m",
+ "gsd_m": 0.6103515625,
+ "span_m": 625.0,
+ "crs": "EPSG:32629",
+ "sun_elevation_deg": 33.5,
+ "sun_azimuth_deg": 160.6,
+ "acquisition_date": "2022-01-01T11:26:55Z",
+ "max_height_m": 10.14,
+ "stats": {
+  "scene": "atlas",
+  "method": "shadow-direct (Plan B)",
+  "n_buildings": 29,
+  "n_measured": 3,
+  "median_height_m": 8.76,
+  "max_height_m": 10.14,
+  "fallback_height_m": 8.76,
+  "roof_pitch_deg": 22.6,
+  "median_roof_rise_m": 4.0,
+  "repeatability_mae_m": 2.61,
+  "repeatability_rmse_m": 2.93
+ },
+ "buildings": [
+  {
+   "id": 1,
+   "x": 0.06758,
+   "y": 0.08051,
+   "h": 8.76,
+   "area": 3437.7,
+   "m": "median-fill",
+   "r": null
+  },
+  {
+   "id": 2,
+   "x": 0.73332,
+   "y": 0.0843,
+   "h": 8.76,
+   "area": 16575.3,
+   "m": "median-fill",
+   "r": null
+  },
+  {
+   "id": 3,
+   "x": 0.419,
+   "y": 0.13186,
+   "h": 8.76,
+   "area": 11265.3,
+   "m": "median-fill",
+   "r": null
+  },
+  {
+   "id": 4,
+   "x": 0.17425,
+   "y": 0.16366,
+   "h": 8.76,
+   "area": 553.6,
+   "m": "median-fill",
+   "r": null
+  },
+  {
+   "id": 5,
+   "x": 0.58398,
+   "y": 0.14844,
+   "h": 8.76,
+   "area": 0.4,
+   "m": "median-fill",
+   "r": null
+  },
+  {
+   "id": 6,
+   "x": 0.41113,
+   "y": 0.18799,
+   "h": 8.76,
+   "area": 0.7,
+   "m": "median-fill",
+   "r": null
+  },
+  {
+   "id": 7,
+   "x": 0.04232,
+   "y": 0.19564,
+   "h": 8.76,
+   "area": 2.2,
+   "m": "median-fill",
+   "r": null
+  },
+  {
+   "id": 8,
+   "x": 0.04395,
+   "y": 0.19824,
+   "h": 8.76,
+   "area": 0.4,
+   "m": "median-fill",
+   "r": null
+  },
+  {
+   "id": 9,
+   "x": 0.03613,
+   "y": 0.19922,
+   "h": 8.76,
+   "area": 0.4,
+   "m": "median-fill",
+   "r": null
+  },
+  {
+   "id": 10,
+   "x": 0.02037,
+   "y": 0.44943,
+   "h": 8.76,
+   "area": 7488.6,
+   "m": "median-fill",
+   "r": null
+  },
+  {
+   "id": 11,
+   "x": 0.02637,
+   "y": 0.2041,
+   "h": 8.76,
+   "area": 0.4,
+   "m": "median-fill",
+   "r": null
+  },
+  {
+   "id": 12,
+   "x": 0.51367,
+   "y": 0.21094,
+   "h": 8.76,
+   "area": 0.4,
+   "m": "median-fill",
+   "r": null
+  },
+  {
+   "id": 13,
+   "x": 0.52051,
+   "y": 0.21387,
+   "h": 8.76,
+   "area": 0.4,
+   "m": "median-fill",
+   "r": null
+  },
+  {
+   "id": 14,
+   "x": 0.51904,
+   "y": 0.21484,
+   "h": 8.76,
+   "area": 0.7,
+   "m": "median-fill",
+   "r": null
+  },
+  {
+   "id": 15,
+   "x": 0.61246,
+   "y": 0.73614,
+   "h": 10.14,
+   "area": 54849.3,
+   "m": "shadow",
+   "r": 0.92
+  },
+  {
+   "id": 16,
+   "x": 0.9834,
+   "y": 0.23682,
+   "h": 8.76,
+   "area": 0.7,
+   "m": "median-fill",
+   "r": null
+  },
+  {
+   "id": 17,
+   "x": 0.03727,
+   "y": 0.23861,
+   "h": 8.76,
+   "area": 2.2,
+   "m": "median-fill",
+   "r": null
+  },
+  {
+   "id": 18,
+   "x": 0.93652,
+   "y": 0.3623,
+   "h": 8.76,
+   "area": 0.4,
+   "m": "median-fill",
+   "r": null
+  },
+  {
+   "id": 19,
+   "x": 0.78125,
+   "y": 0.4375,
+   "h": 8.76,
+   "area": 0.4,
+   "m": "median-fill",
+   "r": null
+  },
+  {
+   "id": 20,
+   "x": 0.86897,
+   "y": 0.49059,
+   "h": 8.76,
+   "area": 937.3,
+   "m": "median-fill",
+   "r": null
+  },
+  {
+   "id": 21,
+   "x": 0.99438,
+   "y": 0.66792,
+   "h": 5.53,
+   "area": 198.6,
+   "m": "shadow",
+   "r": 4.15
+  },
+  {
+   "id": 22,
+   "x": 0.85223,
+   "y": 0.81232,
+   "h": 8.76,
+   "area": 6764.4,
+   "m": "shadow",
+   "r": 2.77
+  },
+  {
+   "id": 23,
+   "x": 0.0293,
+   "y": 0.67969,
+   "h": 8.76,
+   "area": 0.4,
+   "m": "median-fill",
+   "r": null
+  },
+  {
+   "id": 24,
+   "x": 0.65395,
+   "y": 0.81905,
+   "h": 8.76,
+   "area": 3159.8,
+   "m": "median-fill",
+   "r": null
+  },
+  {
+   "id": 25,
+   "x": 0.40625,
+   "y": 0.77832,
+   "h": 8.76,
+   "area": 0.4,
+   "m": "median-fill",
+   "r": null
+  },
+  {
+   "id": 26,
+   "x": 0.25781,
+   "y": 0.83301,
+   "h": 8.76,
+   "area": 0.4,
+   "m": "median-fill",
+   "r": null
+  },
+  {
+   "id": 27,
+   "x": 0.16602,
+   "y": 0.93066,
+   "h": 8.76,
+   "area": 0.4,
+   "m": "median-fill",
+   "r": null
+  },
+  {
+   "id": 28,
+   "x": 0.16504,
+   "y": 0.93164,
+   "h": 8.76,
+   "area": 0.4,
+   "m": "median-fill",
+   "r": null
+  },
+  {
+   "id": 29,
+   "x": 0.9375,
+   "y": 0.94824,
+   "h": 8.76,
+   "area": 0.4,
+   "m": "median-fill",
+   "r": null
+  }
+ ]
+}

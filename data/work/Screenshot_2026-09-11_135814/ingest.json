@@ -1,0 +1,18 @@
+{
+  "scene_id": "Screenshot_2026-09-11_135814",
+  "source_path": "C:\\SIH 2026 Proj\\depthwizard-main\\depthwizard-main\\data\\raw\\Screenshot_2026-09-11_135814.png",
+  "mode": "relative",
+  "width": 915,
+  "height": 605,
+  "crs": null,
+  "gsd_m": null,
+  "gsd_x_m": null,
+  "gsd_y_m": null,
+  "sun_elevation_deg": null,
+  "sun_azimuth_deg": null,
+  "center_lat": null,
+  "center_lon": null,
+  "acquisition_date": null,
+  "downsample_factor": 1.0,
+  "metadata_source": null
+}
